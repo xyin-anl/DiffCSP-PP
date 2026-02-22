@@ -3,8 +3,9 @@
 
 import torch
 import torch.nn as nn
+import numpy as np
+import math
 from torch_scatter import scatter
-from torch_geometric.nn.acts import swish
 from torch_geometric.nn.inits import glorot_orthogonal
 from torch_geometric.nn.models.dimenet import (
     BesselBasisLayer,
@@ -13,6 +14,16 @@ from torch_geometric.nn.models.dimenet import (
     SphericalBasisLayer,
 )
 from torch_sparse import SparseTensor
+
+if not hasattr(np, "math"):
+    np.math = math
+
+try:
+    from torch_geometric.nn.acts import swish
+except Exception:
+    # torch_geometric>=2.5 dropped torch_geometric.nn.acts.swish.
+    def swish(x):
+        return x * torch.sigmoid(x)
 
 from diffcsp.common.data_utils import (
     get_pbc_distances,
